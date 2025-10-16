@@ -1,0 +1,20 @@
+FROM ruby:3.4.5
+RUN apt-get update -qq && apt-get install -y build-essential libpq-dev nodejs
+WORKDIR /app
+
+RUN gem install bundler rails
+
+ENV BUNDLE_PATH=/gems
+RUN mkdir -p /gems && chmod 777 /gems
+COPY Gemfile Gemfile.lock ./
+
+RUN bundle install || true
+
+RUN groupadd --system --gid 1000 rails && \
+    useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash rails && \
+    chown -R rails:rails /app /gems
+USER rails
+
+EXPOSE 3000
+
+CMD ["bash"]
